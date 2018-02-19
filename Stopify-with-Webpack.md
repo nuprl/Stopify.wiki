@@ -45,3 +45,5 @@ module.exports = {
 ```
 
 For a complete example, see this [Gist](https://gist.github.com/arjunguha/c8c565405cda9233690ab1216db2a894)
+
+**Warning:** A stopified function can freely invoke a function in a module that is not stopified. However, if an unstopified function calls back to stopified code, an error may occur if the runtime system tries to suspend execution while the unstopified function is on the stack. At the moment, the only solution is to refactor the program to avoid this case. However, we could add a low-level flag that temporarily disables suspension.
