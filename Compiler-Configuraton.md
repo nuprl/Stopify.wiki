@@ -76,8 +76,7 @@ You can configure the Stopify compiler in several ways.
     use any native higher-order functions.
 
   - `fill`: with this option, Stopify rewrites programs that use native
-    higher-order functions to use polyfills written in JavaScript. NOTE:
-    this option requires Webpack.
+    higher-order functions to use polyfills written in JavaScript.
 
   Command-line: `--hofs` (default: `builtin`)
 
@@ -104,10 +103,6 @@ You can configure the Stopify compiler in several ways.
   (default `--no-debug`)
 
   JavaScript API: boolean flag `.debug`
-
-- **Disable Webpack**. Some of the compile time options described above invoke
-  Webpack. Use this flag to disable Webpack even if it is required. You will
-  need to invoke Webpack yourself if you use this flag.
 
 - **Node.js support.** Stopify is designed to produce programs that work in
   the browser, but it can also be helpful to run programs in Node for debugging
