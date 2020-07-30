@@ -33,6 +33,7 @@ To use the Stopify compiler a Node library, first import the Stopify library:
 
 ```
 const stopify = require('stopify');
+```
 
 This library exposes the following function:
 
