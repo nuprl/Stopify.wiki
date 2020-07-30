@@ -1,3 +1,5 @@
+![](./logo.png)
+
 Stopify is a JavaScript-to-JavaScript compiler that makes JavaScript a better
 target language for high-level languages and web-based programming tools.
 Stopify enhances JavaScript with debugging abstractions, blocking operations,
