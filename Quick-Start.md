@@ -1,37 +1,72 @@
-1. Install the stopify executable using NPM (or Yarn):
-```
-npm install -g stopify
-```
+Quick Start
+===========
 
-2. Create a JavaScript program that needs to be stopified. For example, the following program has an infinite loop that make browsers lock up. Save the following program as `input.js`:
-```javascript
-const elt = document.createElement("div");
-document.body.appendChild(elt);
+This section guides you through installing Stopify and applying it to a simple JavaScript program that runs forever and periodically prints the current time. However, since the program never yields control to the browser's event loop (e.g., using ``setTimeout``), nothing will appear on the page and the browser tab will eventually crash. Stopify will make this program behave more naturally and actually show the output.
 
-var i = 0;
-var j = 0;
-while(true) {
-  if (i++ == 10000000) {
-    j++;
-    elt.innerText = "Still runninng ... " + (new Date());
-    i = 0;
+Instructions
+------------
+
+1. Install the Stopify executable using NPM (or Yarn):
+
+.. code-block:: bash
+
+  npm install -g stopify
+
+2. Save the following program to the file ``input.js``.
+
+.. _trivial-periodic:
+
+.. code-block:: javascript
+
+  const elt = document.createElement("div");
+  document.body.appendChild(elt);
+
+  var i = 0;
+  var j = 0;
+  while (true) {
+    if (i++ == 10000000) {
+      j++;
+      elt.innerText = "Still running ... " + (new Date());
+      i = 0;
+    }
   }
-}
-```
 
-3. Apply Stopify to the program:
+This program will make any web browser crash.
 
-```
-stopify input.js output.js
-```
+3. Use the Stopify compiler to stopify the program:
 
-4. To run the program in a browser, we need to (1) create an HTML page that first loads the Stopify runtime system and then loads output.js and (2) specify how frequently the program should yield control to the browser. For this Quick Start, we can use Stopify's testing framework. The following command prints a (long!) URL:
-```
-stopify-url output.js
-```
+.. code-block:: bash
 
-5. Visit the URL that it generates in your Web browser. You'll see that the program "just works" and periodically prints the current time. In contrast, if you load the original program in a browser, it will not print anything and will eventually crash the browser tab.
+  stopify input.js output.js
 
-Stopify has several command-line flags that affect program performance. Some flags produce better results on particular browsers. Other flags let you specify the sub-language of JavaScript that the input program uses. JavaScript has several peculiar features that make stopification difficult. Fortunately, when the input to Stopify is the output of some other compiler *C*, you can typically identify JavaScript features that *C* does not use. Stopify can exploit this information to further improve performance. Intuitively, the image of a simple language (e.g., OCaml, Scheme, etc.) in JavaScript is a simple sub-language of JavaScript.
+4. The Stopify installation includes a copy of the Stopify runtime system
+   (``stopify.bundle.js``). Look up the path using the following command:
 
-Finally, instead of stopifying all the JavaScript that *C* produces (which may include an enormous runtime system for the source language), you can use Stopify as a library or as a Babel plugin and selectively apply it to smaller units of code.
+.. code-block:: bash
+
+  stopify-path stopify.bundle.js
+
+5. Create a simple web page that first loads the Stopify runtime system (i.e.,
+   the path produced in the previous step) and then uses the runtime system to
+   load the saved file. An example is given below.
+
+.. code-block:: html
+
+  <html>
+    <body>
+      <script src="stopify.bundle.js"></script>
+      <script>
+      var runner = stopify.stopify("output.js");
+      runner.g = { console, document, Date }; 
+      runner.run(() => console.log("done"));
+      </script>
+    </body>
+  </html>
+
+Testing
+-------
+
+Finally, open the page in any browser. You'll find that the program "just
+works" and periodically prints the current time. In contrast, if you load
+``input.js`` directly, it will not print anything and will eventually crash the
+browser tab.
