@@ -1,72 +1,60 @@
 Quick Start
 ===========
 
-This section guides you through installing Stopify and applying it to a simple JavaScript program that runs forever and periodically prints the current time. However, since the program never yields control to the browser's event loop (e.g., using ``setTimeout``), nothing will appear on the page and the browser tab will eventually crash. Stopify will make this program behave more naturally and actually show the output.
+Consider the following JavaScript program that runs forever and periodically prints the current time:
 
-Instructions
-------------
+```javascript
+const elt = document.createElement("div");
+document.body.appendChild(elt);
 
-1. Install the Stopify executable using NPM (or Yarn):
-
-.. code-block:: bash
-
-  npm install -g stopify
-
-2. Save the following program to the file ``input.js``.
-
-.. _trivial-periodic:
-
-.. code-block:: javascript
-
-  const elt = document.createElement("div");
-  document.body.appendChild(elt);
-
-  var i = 0;
-  var j = 0;
-  while (true) {
+var i = 0;
+var j = 0;
+while (true) {
     if (i++ == 10000000) {
-      j++;
-      elt.innerText = "Still running ... " + (new Date());
-      i = 0;
+        j++;
+        elt.innerText = "Still running ... " + (new Date());
+        i = 0;
     }
-  }
+}
+```
 
-This program will make any web browser crash.
+Since the program never yields control to the browser's event loop (e.g., using ``setTimeout``), nothing will appear on the page and the browser tab will eventually crash. Stopify will make this program behave more naturally and actually show the time.
 
-3. Use the Stopify compiler to stopify the program:
+First, we'll create a web page that loads the Stopify library:
 
-.. code-block:: bash
+```html
+<html>
+  <body>
+    <script src="https://github.com/plasma-umass/Stopify/releases/download/0.7.2/stopify-full.bundle.js"></script>
+    <script>
+    const program = `
+        const elt = document.createElement("div");
+        document.body.appendChild(elt);
 
-  stopify input.js output.js
+        var i = 0;
+        var j = 0;
+        while (true) {
+            if (i++ == 10000000) {
+                j++;
+                elt.innerText = "Still running ... " + (new Date());
+                i = 0;
+            }
+        }
+    `;
 
-4. The Stopify installation includes a copy of the Stopify runtime system
-   (``stopify.bundle.js``). Look up the path using the following command:
+    const asyncRun = stopify.stopifyLocally(program);
+    asyncRun.g = { document, Date };
 
-.. code-block:: bash
+    asyncRun.run(() => { console.log('Terminated'); });
+    </script>
+  </body>
+</html>
+```
 
-  stopify-path stopify.bundle.js
+Save the code above in a `.html` file, open it in a web browser, and it works! Some things to note:
 
-5. Create a simple web page that first loads the Stopify runtime system (i.e.,
-   the path produced in the previous step) and then uses the runtime system to
-   load the saved file. An example is given below.
+1. The `program' variable holds the source code of the original program. Stopify compiles the program in the web browser, and you can load a new program at any time.
 
-.. code-block:: html
+2. The line `asyncRun.g = { document, Date }` defines the global environment for program. You can add other functions and objects to the global environment.
 
-  <html>
-    <body>
-      <script src="stopify.bundle.js"></script>
-      <script>
-      var runner = stopify.stopify("output.js");
-      runner.g = { console, document, Date }; 
-      runner.run(() => console.log("done"));
-      </script>
-    </body>
-  </html>
-
-Testing
--------
-
-Finally, open the page in any browser. You'll find that the program "just
-works" and periodically prints the current time. In contrast, if you load
-``input.js`` directly, it will not print anything and will eventually crash the
-browser tab.
+3. The line `asyncRun.run(() => { console.log('Terminated'); });` runs the program asynchronously, and calls the callback function that prints "Terminated" when the program completes. In this case, since the program runs forever, "Terminated" will never print.
